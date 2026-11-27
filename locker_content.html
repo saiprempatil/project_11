@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Locker Content</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+        body {
+            font-family: Arial;
+            background: #f2f4f8;
+            margin: 0;
+        }
+
+        .container {
+            width: 900px;
+            margin: 80px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+        }
+
+        .row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .box {
+            width: 50%;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        textarea,
+        input {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 60px;
+            font-size: 40px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2 align="center">
+            Locker Content (Locker <span id="lockerNo"></span>)
+        </h2>
+
+        <div class="row">
+
+            <!-- LEFT BOX : TEXT -->
+            <div class="box">
+                <h3>Text Box</h3>
+                <textarea id="lockerText" rows="8" placeholder="Enter text..."></textarea>
+                <button onclick="saveText()">Save Text</button>
+            </div>
+
+            <!-- RIGHT BOX : FILE (NO PREVIEW) -->
+            <div class="box">
+                <h3>File Box</h3>
+                <input type="file" id="lockerFile" accept="image/*,video/*">
+                <button onclick="saveFile()">Save File</button>
+
+            </div>
+
+        </div>
+
+        <br><br>
+        <button onclick="goToLockerList()">OPEN</button>
+
+    </div>
+
+    <script>
+        let lockerNo = localStorage.getItem("currentLocker") || 1;
+        document.getElementById("lockerNo").innerText = lockerNo;
+
+        document.getElementById("lockerText").value =
+            localStorage.getItem(`locker_${lockerNo}_text`) || "";
+
+        function saveText() {
+            localStorage.setItem(
+                `locker_${lockerNo}_text`,
+                document.getElementById("lockerText").value
+            );
+            alert("Text saved");
+        }
+
+        function saveFile() {
+            let file = document.getElementById("lockerFile").files[0];
+            if (!file) { alert("Select a file"); return; }
+
+            let reader = new FileReader();
+            reader.onload = function () {
+                localStorage.setItem(
+                    `locker_${lockerNo}_file`,
+                    JSON.stringify({
+                        type: file.type,
+                        data: reader.result
+                    })
+                );
+                alert("File saved successfully");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function goToLockerList() {
+            window.location.href = "locker_list.html";
+        }
+    </script>
+
+    <script src="main.js"></script>
+</body>
+
+</html>

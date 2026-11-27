@@ -1,0 +1,123 @@
+<html>
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<link href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" rel="stylesheet" />
+	<link rel="stylesheet" href="styles.css" />
+	<title>login_page</title>
+	<style>
+		.header__content {
+			background-color: white;
+			padding: 30px;
+			width: 100%;
+			border-radius: 8px;
+			box-shadow: 0 0 10px rgba(0, 0, 0.2);
+			text-align: center;
+		}
+
+		.header__content h2 {
+			margin-bottom: 20px;
+		}
+
+		.header__content input {
+			width: 70%;
+			padding: 8px;
+			margin: 10px 0;
+			box-sizing: border-box;
+		}
+
+		.header__content button {
+			padding: 1rem 1.5em;
+			margin-top: 40px;
+			margin-bottom: 10px;
+			outline: none;
+			border: none;
+			font-size: 1rem;
+			font-weight: 600;
+			color: var(--white);
+			background-color: var(--primary-color);
+			border-radius: 5rem;
+			transition: 0.3s;
+			cursor: pointer;
+		}
+
+		.header__content {
+			button:hover {
+				background-color: var(--primary-color-dark);
+			}
+		}
+
+		.nav__logo h2 {
+			color: var(--primary-color);
+			display: inline-block;
+		}
+	</style>
+</head>
+
+<body>
+	<nav>
+		<div class="nav__logo">
+			<a href="#">
+				<img src="logo.jpg" style="width:60px" alt="logo" class="logo-dark" />
+				<h2>SMART BANK LOCKER AUTOMATION SYSTEM</h2>
+			</a>
+		</div>
+	</nav>
+	<header>
+		<div class="header__image">
+			<img src="lo.jpg" alt="header" />
+		</div>
+		<div class="header__content">
+			<h2>LOGIN</h2>
+			<input type="text" id="username" placeholder="username" required>
+			<input type="Password" id="password" placeholder="Password" required><br>
+			<button onclick="loginCustomer()">Login</button>
+
+			<p style="text-align:center;margin-top:10px">Don't have an account ?
+				<a href="reg_pg.html">REGISTER</a>
+			</p>
+		</div>
+	</header>
+
+	<script>
+		async function loginCustomer() {
+			const username = document.getElementById('username').value;
+			const password = document.getElementById('password').value;
+
+			if (!username || !password) {
+				alert('Please fill all fields');
+				return;
+			}
+
+			try {
+				const response = await fetch('/api/auth/login', {
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json'
+					},
+					body: JSON.stringify({ username, password })
+				});
+
+				const data = await response.json();
+
+				if (data.success) {
+					// Store customer data and token
+					sessionStorage.setItem('customer', JSON.stringify(data.customer));
+					sessionStorage.setItem('token', data.token);
+					alert('Login successful!');
+					window.location.href = '/customer_locker.html';
+				} else {
+					alert(data.message);
+				}
+			} catch (error) {
+				alert('Error: ' + error.message);
+			}
+		}
+	</script>
+
+	<script src="https://unpkg.com/scrollreveal"></script>
+	<script src="main.js"></script>
+</body>
+
+</html>

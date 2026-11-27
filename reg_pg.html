@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <title>reg_no</title>
+
+    <style>
+        .header__content {
+            background-color: white;
+            padding: 30px;
+            width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0.2);
+            text-align: center;
+        }
+
+        .header__content h2 {
+            margin-bottom: 20px;
+        }
+
+        .header__content input,
+        textarea {
+            width: 70%;
+            padding: 8px;
+            margin: 10px 0;
+            box-sizing: border-box;
+        }
+
+        .header__content button {
+            padding: 1rem 1.5em;
+            margin-top: 40px;
+            margin-bottom: 10px;
+            outline: none;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--white);
+            background-color: var(--primary-color);
+            border-radius: 5rem;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .nav__logo h2 {
+            color: var(--primary-color);
+        }
+
+        .header__content p {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="nav__logo">
+            <a href="#">
+                <img src="logo.jpg" style="width:60px" alt="logo" class="logo-dark" />
+                <h2>SMART BANK LOCKER AUTOMATION SYSTEM</h2>
+            </a>
+        </div>
+    </nav>
+
+    <header>
+        <div class="header__image">
+            <img src="lo.jpg" alt="header" />
+        </div>
+
+        <div class="header__content">
+            <h2>REGISTER</h2>
+
+            <input type="text" id="customerID" placeholder="Customer ID (4 digits)" pattern="[0-9]{4}" maxlength="4" minlength="4" inputmode="numeric" required onkeyup="validateCustomerID()" onblur="validateCustomerID()">
+            <small style="color:#888;display:block;margin:-6px 0 6px;">&#9432; Customer ID must be exactly 4 numeric digits (e.g. 1234)</small>
+            <span id="customerIDError" style="color: red; font-size: 0.85em; display: none; margin: -5px auto 10px; width: 70%; text-align: left;"></span>
+            
+            <input type="text" id="username" placeholder="Username" required>
+            <input type="email" id="email" placeholder="E-mail" required>
+            <input type="tel" id="contact" placeholder="Contact no" required>
+            <textarea id="address" placeholder="Address"></textarea>
+            
+            <input type="password" id="password" placeholder="Password" minlength="8" maxlength="20" required onkeyup="validatePassword()" onblur="validatePassword()">
+            <small style="color:#888;display:block;margin:-6px 0 6px;">&#9432; Strong password: 8–20 chars, must include A–Z, a–z, 0–9 &amp; special character (!@#$...)</small>
+            <span id="passwordError" style="color: red; font-size: 0.85em; display: none; margin: -5px auto 10px; width: 70%; text-align: left;"></span>
+            
+            <input type="password" id="cpassword" placeholder="Confirm Password" minlength="8" maxlength="20" required onkeyup="validateConfirmPassword()" onblur="validateConfirmPassword()">
+            <span id="cpasswordError" style="color: red; font-size: 0.85em; display: none; margin: -5px auto 10px; width: 70%; text-align: left;"></span>
+
+            <br>
+            <button onclick="registerCustomer()">Register Now</button>
+
+            <p style="text-align:center">
+                Already have an account ?
+                <a href="login.html">Login</a>
+            </p>
+        </div>
+    </header>
+
+    <script>
+        const strongPasswordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).{8,20}$/;
+
+        function validateCustomerID() {
+            const val = document.getElementById("customerID").value;
+            const errorSpan = document.getElementById("customerIDError");
+            if (!/^[0-9]{4}$/.test(val)) {
+                errorSpan.innerText = "Customer ID must be exactly 4 numeric digits.";
+                errorSpan.style.display = "block";
+                return false;
+            } else {
+                errorSpan.style.display = "none";
+                return true;
+            }
+        }
+
+        function validatePassword() {
+            const val = document.getElementById("password").value;
+            const errorSpan = document.getElementById("passwordError");
+            if (!strongPasswordRegex.test(val)) {
+                errorSpan.innerText = "Must be 8-20 chars, include upper, lower, digit, and special char.";
+                errorSpan.style.display = "block";
+                return false;
+            } else {
+                errorSpan.style.display = "none";
+                
+                // Re-validate confirm password if it has value
+                if (document.getElementById("cpassword").value) {
+                    validateConfirmPassword();
+                }
+                return true;
+            }
+        }
+
+        function validateConfirmPassword() {
+            const passVal = document.getElementById("password").value;
+            const cpassVal = document.getElementById("cpassword").value;
+            const errorSpan = document.getElementById("cpasswordError");
+            if (passVal !== cpassVal || cpassVal === '') {
+                errorSpan.innerText = "Passwords do not match.";
+                errorSpan.style.display = "block";
+                return false;
+            } else {
+                errorSpan.style.display = "none";
+                return true;
+            }
+        }
+
+        function validateForm() {
+            const isIdValid = validateCustomerID();
+            const isPwdValid = validatePassword();
+            const isCpwdValid = validateConfirmPassword();
+            
+            return isIdValid && isPwdValid && isCpwdValid;
+        }
+
+        async function registerCustomer() {
+            let customerID = document.getElementById("customerID").value;
+            let username = document.getElementById("username").value;
+            let email = document.getElementById("email").value;
+            let contact = document.getElementById("contact").value;
+            let address = document.getElementById("address").value;
+            let password = document.getElementById("password").value;
+            let cpassword = document.getElementById("cpassword").value;
+
+            if (!customerID || !username || !email || !contact || !address || !password || !cpassword) {
+                alert("Please fill all fields");
+                return;
+            }
+
+            if (!validateForm()) {
+                console.log("Validation failed on register attempt");
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        customer_id: customerID,
+                        username: username,
+                        email: email,
+                        contact: contact,
+                        address: address,
+                        password: password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert(data.message);
+                    window.location.href = '/login.html';
+                } else {
+                    alert(data.message);
+                }
+            } catch (error) {
+                alert("Error: " + error.message);
+            }
+        }
+    </script>
+
+    <script src="https://unpkg.com/scrollreveal"></script>
+    <script src="main.js"></script>
+
+</body>
+
+</html>

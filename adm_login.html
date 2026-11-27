@@ -1,0 +1,141 @@
+<html>
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>admin_login</title>
+  <style>
+    .header__content {
+      background-color: white;
+      padding: 30px;
+      width: 500px;
+      height: 450px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0, 0, 0.2);
+      text-align: center;
+    }
+
+    .header__content h2 {
+      margin-bottom: 50px;
+      margin-top: 30px;
+    }
+
+    .header__content input {
+      width: 70%;
+      padding: 8px;
+      margin: 10px 0;
+      box-sizing: border-box;
+    }
+
+    .header__content button {
+      padding: 1rem 1.5em;
+      margin-top: 60px;
+      margin-bottom: 10px;
+      outline: none;
+      border: none;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--white);
+      background-color: var(--primary-color);
+      border-radius: 5rem;
+      transition: 0.3s;
+      cursor: pointer;
+    }
+
+    .header__content {
+      button:hover {
+        background-color: var(--primary-color-dark);
+      }
+    }
+
+    .nav__logo h2 {
+      color: var(--primary-color);
+
+    }
+  </style>
+  <script>
+    async function validateLogin() {
+      event.preventDefault();
+
+      let user = document.getElementById("username").value;
+      let pass = document.getElementById("password").value;
+      let error = document.getElementById("error-msg");
+
+      if (user === "" || pass === "") {
+        error.innerText = "Please fill all fields";
+        return false;
+      }
+
+      try {
+        const response = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ username: user, password: pass })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          // Store admin data and token
+          sessionStorage.setItem('admin', JSON.stringify(data.admin));
+          sessionStorage.setItem('adminToken', data.token);
+          alert("Login successful!");
+          window.location.replace("./locker.html");
+          return true;
+        } else {
+          error.innerText = data.message;
+          return false;
+        }
+      } catch (err) {
+        error.innerText = "Login failed: " + err.message;
+        return false;
+      }
+    }
+  </script>
+</head>
+
+<body>
+  <nav>
+    <div class="nav__logo">
+      <a href="#">
+        <img src="logo.jpg" style="width:60px" alt="logo" class="logo-dark" />
+
+      </a>
+      <h2>SMART BANK LOCKER AUTOMATION SYSTEM</h2>
+    </div>
+  </nav>
+  <header>
+    <div class="header__image">
+      <img src="lo.jpg" alt="header" />
+      <div class="nav__menu__btn" id="menu-btn">
+        <i class="ri-menu-4-line"></i>
+      </div>
+    </div>
+    <div class="header__content">
+      <h2>ADMIN LOGIN</h2>
+      <form onsubmit="return validateLogin(event)">
+        <div class="input-group">
+          <input type="text" id="username" placeholder="username" required>
+
+        </div>
+
+        <div class="input-group">
+          <input type="password" id="password" placeholder="password" required>
+
+        </div>
+
+        <button type="submit">Login</button>
+
+        <p class="error" id="error-msg"></p>
+
+    </div>
+  </header>
+  <script src="https://unpkg.com/scrollreveal"></script>
+  <script src="main.js"></script>
+</body>
+
+</html>

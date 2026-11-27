@@ -1,0 +1,101 @@
+<!-- 
+<html>
+
+<head>
+    <link rel="stylesheet" href="styles.css" />
+    <title>Add Customer</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f4f4;
+        }
+
+        .container {
+            width: 420px;
+            background: white;
+            padding: 20px;
+            margin: 60px auto;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0.2);
+        }
+
+        input,
+        textarea,
+        button {
+            width: 100%;
+            padding: 8px;
+            margin: 6px 0;
+        }
+
+        button {
+            background: #28a745;
+            color: white;
+            border: none;
+        }
+
+        a {
+            display: block;
+            text-align: center;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1 style="color: var(--primary-color); font-size:40px;margin-bottom:50px;text-align:center;">ADD CUSTOMER</h1>
+
+        <input type="text" id="cid" placeholder="Customer ID">
+        <input type="text" id="username" placeholder="User Name">
+        <input type="email" id="email" placeholder="Email">
+
+
+        <input type="tel" id="contact" placeholder="Contact Number">
+
+
+        <textarea id="address" placeholder="Address"></textarea>
+
+        <input type="number" id="duration" placeholder="Duration (months)">
+
+        <button onclick="addCustomer()">Save Customer</button>
+
+        <a href="customer_list.html" style="margin-top:40px;">View Customer List</a>
+    </div>
+
+    <script>
+        function addCustomer() {
+            let customers = JSON.parse(localStorage.getItem("customers")) || [];
+
+            let customer = {
+                cid: document.getElementById("cid").value,
+                username: document.getElementById("username").value,
+                email: document.getElementById("email").value,
+                contact: document.getElementById("contact").value,
+                address: document.getElementById("address").value,
+                duration: document.getElementById("duration").value
+            };
+
+            if (!customer.cid || !customer.username || !customer.email ||
+                !customer.contact || !customer.address || !customer.duration) {
+                alert("Please fill all fields");
+                return;
+            }
+
+            customers.push(customer);
+            localStorage.setItem("customers", JSON.stringify(customers));
+
+            alert("Customer added successfully!");
+
+            document.getElementById("cid").value = "";
+            document.getElementById("username").value = "";
+            document.getElementById("email").value = "";
+            document.getElementById("contact").value = "";
+            document.getElementById("address").value = "";
+            document.getElementById("duration").value = "";
+        }
+    </script>
+    <script src="main.js"></script>
+</body>
+
+</html>
+ -->

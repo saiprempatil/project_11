@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            background: #f2f4f8;
+            font-family: Arial;
+        }
+
+        h1 {
+            text-align: center;
+            margin-top: 40px;
+            color: var(--primary-color);
+        }
+
+        .container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 60px;
+            flex-wrap: wrap;
+        }
+
+        .locker-box {
+            width: 240px;
+            background: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .locker-box img {
+            width: 160px;
+            margin-left: 25px;
+        }
+
+        .locker-box button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .popup {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .popup-content {
+            background: white;
+            width: 320px;
+            padding: 25px;
+            margin: 180px auto;
+            text-align: center;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+        }
+
+        .popup-content input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+        }
+
+        .popup-content button {
+            padding: 1rem 1.5em;
+            margin-top: 40px;
+            margin-bottom: 10px;
+            outline: none;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--white);
+            background-color: var(--primary-color);
+            border-radius: 3rem;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body onload="loadCustomerLockers()">
+
+    <div style="background: white; padding: 15px 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center;">
+        <h2 style="margin:0; color: #333; font-size: 1.2rem;">Welcome, <span id="welcomeUsername" style="color: var(--primary-color);">User</span>!</h2>
+        <button onclick="logout()" style="background: #6c757d; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer;">Logout</button>
+    </div>
+
+    <h1>MY LOCKERS</h1>
+
+    <div class="container" id="lockerContainer">
+        <!-- Lockers will be loaded dynamically -->
+    </div>
+
+    <div class="popup" id="passwordPopup">
+        <div class="popup-content">
+            <h3>Enter Password</h3>
+            <input type="password" id="lockerPwd" placeholder="Password">
+            <button onclick="goNext()">OK</button>
+            <button onclick="closePopup()">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        let selectedLocker = null;
+        let customer = null;
+
+        async function loadCustomerLockers() {
+            // Get customer from session
+            customer = JSON.parse(sessionStorage.getItem('customer'));
+
+            if (!customer) {
+                alert('Please login first');
+                window.location.href = '/login.html';
+                return;
+            }
+
+            // Set welcome name
+            document.getElementById('welcomeUsername').innerText = customer.username;
+
+            try {
+                const response = await fetch(`/api/customer/lockers?customer_id=${customer.id}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    const container = document.getElementById('lockerContainer');
+
+                    if (data.lockers.length === 0) {
+                        container.innerHTML = '<p style="text-align:center; font-size:18px; color:#666;">No lockers assigned yet</p>';
+                        return;
+                    }
+
+                    data.lockers.forEach(locker => {
+                        const lockerBox = document.createElement('div');
+                        lockerBox.className = 'locker-box';
+                        lockerBox.innerHTML = `
+                    <img src="lock.jpg">
+                    <h3>Locker ${locker.locker_number}</h3>
+                    <p style="font-size:12px; color:#666;">
+                        Valid until: ${locker.end_date}<br>
+                        Rent: ₹${locker.monthly_rent}/month
+                    </p>
+                    <button onclick="openPopup(${locker.assignment_id}, ${locker.locker_number})">Open</button>
+                `;
+                        container.appendChild(lockerBox);
+                    });
+                }
+            } catch (error) {
+                alert('Error loading lockers: ' + error.message);
+            }
+        }
+
+        function openPopup(assignmentId, lockerNo) {
+            selectedLocker = { assignmentId, lockerNo };
+            document.getElementById("passwordPopup").style.display = "block";
+        }
+
+        function closePopup() {
+            document.getElementById("passwordPopup").style.display = "none";
+        }
+
+        function goNext() {
+            sessionStorage.setItem("currentAssignment", selectedLocker.assignmentId);
+            sessionStorage.setItem("currentLocker", selectedLocker.lockerNo);
+            window.location.href = "locker_content.html";
+        }
+
+        function logout() {
+            sessionStorage.clear();
+            window.location.href = '/login';
+        }
+
+    </script>
+    <script src="main.js"></script>
+</body>
+
+</html>
